@@ -1,0 +1,13 @@
+tag-id,animal-id,animal-taxon,deploy-on-date,deploy-off-date,animal-comments,animal-life-stage,animal-reproductive-condition,animal-sex,attachment-type,deployment-id,manipulation-type,study-site,tag-manufacturer-name,tag-model,tag-readout-method
+151014,Ich-1_684543A,Caretta caretta,2015-07-26 03:38:40.000,,SCL 768 mm,Mature,nesting,f,glue,Ich-1_684543A_151014,none,"Ichinomiya town, Japan",Telonics,TAM-4410-3,satellite
+157587,Oki-1_tu96-1-16,Caretta caretta,2016-06-17 11:44:01.000,,SCL 785 mm,Mature,nesting,f,glue,Oki-1_tu96-1-16_157587,none,"Okinoerabu Island, Japan",Sea Mammal Research Units,SRDL,satellite
+157589,Ich-2_tu96-3-16,Caretta caretta,2016-06-22 02:05:50.000,,SCL 784 mm,Mature,nesting,f,glue,Ich-2_tu96-3-16_157589,none,"Ichinomiya town, Japan",Sea Mammal Research Units,SRDL,satellite
+157595,Oki-2_tu96-9-16,Caretta caretta,2016-06-25 09:18:54.000,,SCL 798 mm,Mature,nesting,f,glue,Oki-2_tu96-9-16_157595,none,"Okinoerabu Island, Japan",Sea Mammal Research Units,SRDL,satellite
+157591,Oki-3_tu96-5-16,Caretta caretta,2016-06-27 11:23:25.000,,SCL 915 mm,Mature,nesting,f,glue,Oki-3_tu96-5-16_157591,none,"Okinoerabu Island, Japan",Sea Mammal Research Units,SRDL,satellite
+157590,Oki-4_tu96-4-16,Caretta caretta,2016-06-29 10:11:52.000,,SCL 862 mm,Mature,nesting,f,glue,Oki-4_tu96-4-16_157590,none,"Okinoerabu Island, Japan",Sea Mammal Research Units,SRDL,satellite
+162263,Ich-3,Caretta caretta,2016-07-30 22:18:21.000,,SCL 801 mm,Mature,nesting,f,glue,Ich-3_162263,none,"Ichinomiya town, Japan",Telonics,TAM-4410-3,satellite
+157596,Oki-5_tu96-10-16,Caretta caretta,2017-06-04 18:11:29.000,,SCL 876 mm,Mature,nesting,f,glue,Oki-5_tu96-10-16_157596,none,"Okinoerabu Island, Japan",Sea Mammal Research Units,SRDL,satellite
+157588,Oki-6_tu96-2-16,Caretta caretta,2017-06-07 21:14:28.000,,SCL 818 mm,Mature,nesting,f,glue,Oki-6_tu96-2-16_157588,none,"Okinoerabu Island, Japan",Sea Mammal Research Units,SRDL,satellite
+157593,Oki-7_tu96-7-16,Caretta caretta,2017-06-20 23:30:13.000,,SCL 843 mm,Mature,nesting,f,glue,Oki-7_tu96-7-16_157593,none,"Okinoerabu Island, Japan",Sea Mammal Research Units,SRDL,satellite
+157594,Ich-4_tu96-8-16,Caretta caretta,2017-08-26 13:13:08.000,,SCL 870 mm,Mature,nesting,f,glue,Ich-4_tu96-8-16_157594,none,"Ichinomiya town, Japan",Sea Mammal Research Units,SRDL,satellite
+157592,Oki-8_tu96-6-16,Caretta caretta,2018-06-05 05:40:35.000,,SCL 804 mm,Mature,nesting,f,glue,Oki-8_tu96-6-16_157592,none,"Okinoerabu Island, Japan",Sea Mammal Research Units,SRDL,satellite
