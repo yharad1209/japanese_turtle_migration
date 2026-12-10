@@ -2,7 +2,7 @@
 Yu Harada
 CSE 163 AA
 
-This program tests the functions in analysis.py.
+This program tests the functions in analysis_1.py.
 """
 import os
 import tempfile
@@ -13,7 +13,8 @@ import pandas as pd
 import geopandas as gpd
 from shapely.geometry import LineString, MultiPolygon, box
 
-import analysis
+import analysis_1
+import analysis_2
 
 
 def figure_is_saved(filename: str) -> bool:
@@ -41,7 +42,7 @@ def make_lines(coords: list) -> gpd.GeoDataFrame:
     """
     lines = [LineString([(x0, y0), (x1, y1)]) for x0, y0, x1, y1 in coords]
     steps = gpd.GeoDataFrame({"turtle": ["a"] * len(coords)}, geometry=lines,
-                             crs=analysis.PROJECTED_CRS)
+                             crs=analysis_1.PROJECTED_CRS)
     steps["x0"] = [coord[0] for coord in coords]
     steps["y0"] = [coord[1] for coord in coords]
     steps["x1"] = [coord[2] for coord in coords]
@@ -63,7 +64,7 @@ def test_clean_tracking_small() -> None:
         "location-lat": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
         "argos:lc": ["B", "A", "B", "Z", "A", "A"],
         "manually-marked-outlier": [None, None, None, None, True, None]})
-    fixes = analysis.clean_tracking(trk)
+    fixes = analysis_1.clean_tracking(trk)
     # the Z row, the outlier and the row with no longitude are dropped
     assert len(fixes) == 3
     # the rows are sorted by turtle and then by time
@@ -82,7 +83,7 @@ def test_in_extent_small() -> None:
         "location-long": [120.0, 135.0, 150.1, 135.0, -170.0],
         "location-lat": [20.0, 30.0, 30.0, 40.1, 30.0]})
     # the edges of the extent count as inside
-    assert list(analysis.in_extent(fixes, extent)) == [
+    assert list(analysis_1.in_extent(fixes, extent)) == [
         True, True, False, False, False]
 
 
@@ -94,7 +95,7 @@ def test_select_areas_small() -> None:
         "STATUS": ["Designated", "Proposed", "Inscribed", "Designated"],
         "REALM": ["Marine", "Marine", "Marine", "Coastal"]},
         geometry=[box(0, 0, 1, 1)] * 4)
-    assert list(analysis.select_areas(poly).index) == [0, 2]
+    assert list(analysis_1.select_areas(poly).index) == [0, 2]
 
 
 def test_dissolve_areas_small() -> None:
@@ -103,14 +104,14 @@ def test_dissolve_areas_small() -> None:
     """
     # the two squares overlap, so they are dissolved into one polygon
     areas = gpd.GeoDataFrame(
-        {"STATUS": ["Designated"] * 2}, crs=analysis.GEOGRAPHIC_CRS,
+        {"STATUS": ["Designated"] * 2}, crs=analysis_1.GEOGRAPHIC_CRS,
         geometry=[box(0, 0, 2, 2), box(1, 1, 3, 3)])
-    mpa = analysis.dissolve_areas(areas)
+    mpa = analysis_1.dissolve_areas(areas)
     assert mpa.geom_type == "Polygon"
-    assert len(analysis.get_parts(mpa)) == 1
+    assert len(analysis_1.get_parts(mpa)) == 1
     # the area is smaller than the sum of the two areas, which count the
     # overlap twice
-    total = areas.to_crs(analysis.PROJECTED_CRS).area.sum()
+    total = areas.to_crs(analysis_1.PROJECTED_CRS).area.sum()
     assert mpa.area < total
 
 
@@ -130,7 +131,7 @@ def test_make_steps_small() -> None:
         "location-long": [130.0, 130.1, 170.0, 130.2, 131.0, 131.1, 131.1],
         "location-lat": [30.0, 30.0, 30.0, 30.0, 25.0, 25.0, 25.0]})
     extent = np.array([120.0, 20.0, 150.0, 40.0])
-    steps = analysis.make_steps(fixes, extent)
+    steps = analysis_1.make_steps(fixes, extent)
 
     # only one step of turtle 1 has both rows inside the extent
     assert list(steps.index) == [1, 5, 6]
@@ -143,7 +144,7 @@ def test_make_steps_small() -> None:
     # the two rows at the same place and time have no speed
     assert steps["length_km"].iloc[2] == 0
     assert np.isnan(steps["speed_kmh"].iloc[2])
-    assert steps.crs == analysis.PROJECTED_CRS
+    assert steps.crs == analysis_1.PROJECTED_CRS
 
 
 def test_add_unprotected_small() -> None:
@@ -155,7 +156,7 @@ def test_add_unprotected_small() -> None:
         (2000, 2000, 8000, 2000),      # fully inside the first MPA
         (12000, 5000, 18000, 5000),    # fully outside, between the MPAs
         (-5000, 5000, 35000, 5000)])   # crosses both MPAs
-    result = analysis.add_unprotected(steps, make_mpa())
+    result = analysis_1.add_unprotected(steps, make_mpa())
     assert np.allclose(result["unprotected_km"], [5, 0, 6, 20])
     assert np.allclose(result["protected_km"], [5, 6, 0, 20])
     assert len(result["unprotected_geometry"]) == 4
@@ -170,7 +171,7 @@ def test_rq1_table_small() -> None:
         "length_km": [10.0, 30.0, 20.0],
         "protected_km": [10.0, 10.0, 0.0],
         "unprotected_km": [0.0, 20.0, 20.0]})
-    table = analysis.rq1_table(steps)
+    table = analysis_1.rq1_table(steps)
     assert list(table.index) == ["a", "b", "All turtles"]
     assert list(table["length_km"]) == [40.0, 20.0, 60.0]
     assert list(table["protected_km"]) == [20.0, 0.0, 20.0]
@@ -188,11 +189,11 @@ def test_points_in_mpa_small() -> None:
     x = pd.Series([5000, 0, 15000, 25000])
     y = pd.Series([5000, 5000, 5000, 5000])
     # the point on the boundary counts as inside
-    assert list(analysis.points_in_mpa(x, y, mpa)) == [
+    assert list(analysis_1.points_in_mpa(x, y, mpa)) == [
         True, True, False, True]
 
     steps = make_lines([(5000, 5000, 15000, 5000), (15000, 5000, 25000, 5000)])
-    flagged = analysis.add_inside_flags(steps, mpa)
+    flagged = analysis_1.add_inside_flags(steps, mpa)
     assert list(flagged["start_inside"]) == [True, False]
     assert list(flagged["end_inside"]) == [False, True]
 
@@ -209,7 +210,7 @@ def test_prepare_rq2_small() -> None:
         (15000, 2000, 16000, 2000),    # outside but has no speed
         (15000, 3000, 16000, 3000)])   # outside but has an infinite speed
     steps["speed_kmh"] = [1.0, 2.0, 3.0, 11.0, np.nan, np.inf]
-    result = analysis.prepare_rq2(steps, make_mpa())
+    result = analysis_1.prepare_rq2(steps, make_mpa())
     assert list(result.index) == [0, 1]
     assert list(result["zone"]) == ["inside", "outside"]
 
@@ -221,7 +222,7 @@ def test_speed_summary_small() -> None:
     steps = pd.DataFrame({
         "zone": ["inside"] * 3 + ["outside"] * 4,
         "speed_kmh": [1.0, 2.0, 3.0, 2.0, 4.0, 6.0, 8.0]})
-    table = analysis.speed_summary(steps)
+    table = analysis_1.speed_summary(steps)
     assert list(table.index) == ["inside", "outside"]
     assert list(table["steps"]) == [3, 4]
     assert list(table["mean"]) == [2.0, 5.0]
@@ -242,7 +243,7 @@ def test_turtle_medians_small() -> None:
                  + ["inside"] * 3 + ["outside"] * 12 + ["outside"] * 10),
         "speed_kmh": ([1.0] * 10 + [2.0] * 10 + [0.5] * 3 + [3.0] * 12
                       + [4.0] * 10)})
-    table = analysis.turtle_medians(steps)
+    table = analysis_1.turtle_medians(steps)
     assert list(table.index) == ["a", "b", "c"]
     assert list(table["inside_steps"]) == [10, 3, 0]
     assert list(table["outside_steps"]) == [10, 12, 10]
@@ -262,7 +263,7 @@ def test_add_mpa_distance_small() -> None:
         (5000, 1000, 0, 0),     # inside, 1 km from the boundary
         (-3000, 5000, 0, 0),    # outside, 3 km from the first MPA
         (15000, 5000, 0, 0)])   # outside, 5 km from both MPAs
-    result = analysis.add_mpa_distance(steps, make_mpa())
+    result = analysis_2.add_mpa_distance(steps, make_mpa())
     assert np.allclose(result["mpa_distance_km"], [5, 1, 3, 5])
 
 
@@ -301,9 +302,9 @@ def test_make_features_small() -> None:
     """
     # the last step has a gap before it, so it is not used
     steps = make_walk([1.0, 2.0, 3.0, 4.0, 5.0], [10, 11, 12, 13, 15])
-    table = analysis.make_features(steps)
+    table = analysis_2.make_features(steps)
     assert list(table.columns) == (
-        ["turtle", "speed_kmh"] + analysis.FEATURES)
+        ["turtle", "speed_kmh"] + analysis_2.FEATURES)
     # only the steps 12 and 13 have two steps right before them
     assert len(table) == 2
     assert list(table["speed_kmh"]) == [3.0, 4.0]
@@ -330,7 +331,7 @@ def test_make_features_speed_limit_small() -> None:
     # for itself or as one of the two steps before it
     steps = make_walk([1.0, 2.0, 3.0, 20.0, 5.0, 6.0, np.nan, 8.0, 9.0],
                       list(range(9)))
-    table = analysis.make_features(steps)
+    table = analysis_2.make_features(steps)
     assert list(table["speed_kmh"]) == [3.0]
 
 
@@ -341,7 +342,7 @@ def test_make_features_no_move_small() -> None:
     steps = make_walk([1.0, 2.0, 3.0], [0, 1, 2])
     steps.loc[1, "lon1"] = steps.loc[1, "lon0"]
     steps.loc[1, "lat1"] = steps.loc[1, "lat0"]
-    table = analysis.make_features(steps)
+    table = analysis_2.make_features(steps)
     assert len(table) == 1
     assert table["heading_east"].iloc[0] == 0
     assert table["heading_north"].iloc[0] == 0
@@ -355,7 +356,7 @@ def test_assign_folds_small() -> None:
         "Ich-1": 100, "Ich-2": 80, "Ich-3": 60, "Ich-4": 40,
         "Oki-1": 90, "Oki-2": 70, "Oki-3": 50, "Oki-4": 30, "Oki-5": 20,
         "Oki-6": 10})
-    folds = analysis.assign_folds(sizes, 2)
+    folds = analysis_2.assign_folds(sizes, 2)
     # worked out by hand, placing the largest turtle first
     assert dict(folds) == {
         "Ich-1": 1, "Ich-2": 2, "Ich-3": 1, "Ich-4": 2,
@@ -379,8 +380,8 @@ def make_model_table() -> pd.DataFrame:
     turtles = ["Ich-1", "Ich-2", "Ich-3", "Ich-4",
                "Oki-1", "Oki-2", "Oki-3", "Oki-4"]
     table = pd.DataFrame(
-        generator.uniform(0, 8, size=(240, len(analysis.FEATURES))),
-        columns=analysis.FEATURES)
+        generator.uniform(0, 8, size=(240, len(analysis_2.FEATURES))),
+        columns=analysis_2.FEATURES)
     table["turtle"] = np.repeat(turtles, 30)
     table["speed_kmh"] = table["speed_lag1"] * 0.5 + 1
     return table
@@ -395,7 +396,7 @@ def test_tune_forest_small() -> None:
     """
     table = make_model_table()
     sizes = table["turtle"].value_counts().sort_index()
-    params = analysis.tune_forest(table, sizes, SMALL_GRID)
+    params = analysis_2.tune_forest(table, sizes, SMALL_GRID)
     # one leaf for all rows predicts the mean, which is much worse
     assert params == {"n_estimators": 10, "min_samples_leaf": 1}
 
@@ -406,7 +407,7 @@ def test_cross_validate_small() -> None:
     """
     table = make_model_table()
     sizes = table["turtle"].value_counts().sort_index()
-    predictions, chosen = analysis.cross_validate(table, sizes, SMALL_GRID)
+    predictions, chosen = analysis_2.cross_validate(table, sizes, SMALL_GRID)
 
     # every row is tested once and each turtle is in one fold
     assert len(predictions) == len(table)
@@ -425,7 +426,7 @@ def test_cross_validate_small() -> None:
                        table.loc[predictions.index, "speed_lag1"])
     assert np.allclose(predictions["observed"],
                        table.loc[predictions.index, "speed_kmh"])
-    scores = analysis.score_table(predictions)
+    scores = analysis_2.score_table(predictions)
     forest = scores[scores["method"] == "random forest"]
     baseline = scores[scores["method"] == "persistence"]
     assert (forest["rmse"].to_numpy() < baseline["rmse"].to_numpy()).all()
@@ -440,7 +441,7 @@ def test_score_table_small() -> None:
         "observed": [1.0, 3.0, 2.0, 4.0],
         "random forest": [2.0, 2.0, 2.0, 4.0],
         "persistence": [1.0, 3.0, 3.0, 3.0]})
-    scores = analysis.score_table(predictions)
+    scores = analysis_2.score_table(predictions)
     assert len(scores) == 6
     assert list(scores["fold"]) == [1, 1, 2, 2, "all", "all"]
     assert list(scores["method"]) == ["random forest", "persistence"] * 3
@@ -457,13 +458,13 @@ def test_plots_small() -> None:
     Tests the four plot functions on small tables made up for the test by
     checking that they save figures.
     """
-    steps = analysis.add_unprotected(
+    steps = analysis_1.add_unprotected(
         make_lines([(-5000, 5000, 5000, 5000), (12000, 5000, 18000, 5000)]),
         make_mpa())
-    table = analysis.rq1_table(steps)
+    table = analysis_1.rq1_table(steps)
     areas = gpd.GeoDataFrame(
         {"STATUS": ["Designated"]}, geometry=[box(130, 30, 131, 31)],
-        crs=analysis.GEOGRAPHIC_CRS)
+        crs=analysis_1.GEOGRAPHIC_CRS)
     medians = pd.DataFrame({
         "inside_median": [1.0, 2.0], "outside_median": [2.0, 3.0],
         "compared": [True, True]}, index=["a", "b"])
@@ -483,16 +484,16 @@ def test_plots(table: pd.DataFrame, areas: gpd.GeoDataFrame,
     """
     with tempfile.TemporaryDirectory() as folder:
         filename = os.path.join(folder, "figure.png")
-        analysis.plot_rq1_distances(table, filename)
+        analysis_1.plot_rq1_distances(table, filename)
         assert figure_is_saved(filename)
         os.remove(filename)
-        analysis.plot_rq1_map(areas, steps, filename)
+        analysis_1.plot_rq1_map(areas, steps, filename)
         assert figure_is_saved(filename)
         os.remove(filename)
-        analysis.plot_rq2_turtles(medians, filename)
+        analysis_1.plot_rq2_turtles(medians, filename)
         assert figure_is_saved(filename)
         os.remove(filename)
-        analysis.plot_rq3_predictions(predictions, filename)
+        analysis_2.plot_rq3_predictions(predictions, filename)
         assert figure_is_saved(filename)
 
 
@@ -539,7 +540,7 @@ def test_make_steps(fixes: pd.DataFrame, extent: np.ndarray,
     Tests the function make_steps by checking the number of rows inside the
     extent and the number of steps.
     """
-    assert analysis.in_extent(fixes, extent).sum() == 12501
+    assert analysis_1.in_extent(fixes, extent).sum() == 12501
     assert len(steps) == 12454
     counts = steps["turtle"].value_counts()
     assert counts["Oki-3_tu96-5-16"] == 3072
@@ -568,11 +569,11 @@ def test_rq2(rq2_steps: pd.DataFrame, medians: pd.DataFrame) -> None:
     Tests the functions prepare_rq2, speed_summary and turtle_medians on the
     real steps by checking the numbers of the report.
     """
-    summary = analysis.speed_summary(rq2_steps)
+    summary = analysis_1.speed_summary(rq2_steps)
     assert list(summary["steps"]) == [1102, 8860]
     assert list(summary["median"].round(2)) == [0.72, 1.49]
     assert list(summary["mean"].round(2)) == [1.35, 2.2]
-    assert rq2_steps["speed_kmh"].max() <= analysis.MAX_SPEED
+    assert rq2_steps["speed_kmh"].max() <= analysis_1.MAX_SPEED
 
     used = medians[medians["compared"]]
     assert len(used) == 9
@@ -586,7 +587,7 @@ def test_make_features(features: pd.DataFrame) -> None:
     """
     assert len(features) == 7921
     assert features.notna().all().all()
-    assert (features["speed_kmh"] <= analysis.MAX_SPEED).all()
+    assert (features["speed_kmh"] <= analysis_1.MAX_SPEED).all()
     counts = features["turtle"].value_counts()
     assert counts["Ich-3"] == 9
     assert counts["Oki-3_tu96-5-16"] == 2127
@@ -599,7 +600,7 @@ def test_assign_folds(sizes: pd.Series) -> None:
     Tests the function assign_folds on the real turtles by checking the turtles
     in each fold.
     """
-    folds = analysis.assign_folds(sizes, 4)
+    folds = analysis_2.assign_folds(sizes, 4)
     tested = {fold: sorted(name[:5] for name in folds.index[folds == fold])
               for fold in [1, 2, 3, 4]}
     assert tested == {1: ["Ich-3", "Oki-3", "Oki-5"],
@@ -617,7 +618,7 @@ def test_cross_validate(features: pd.DataFrame, predictions: pd.DataFrame,
     assert len(predictions) == len(features)
     assert list(chosen["fold"]) == [1, 2, 3, 4]
 
-    scores = analysis.score_table(predictions)
+    scores = analysis_2.score_table(predictions)
     forest = scores[scores["method"] == "random forest"].set_index("fold")
     baseline = scores[scores["method"] == "persistence"].set_index("fold")
     assert list(forest["rows"]) == [2331, 2068, 1735, 1787, 7921]
@@ -660,22 +661,22 @@ def main():
     run(test_plots_small)
 
     # the data and the results are made once and used by all of the tests
-    trk = analysis.load_tracking()
-    fixes = analysis.clean_tracking(trk)
-    poly = analysis.load_polygons()
+    trk = analysis_1.load_tracking()
+    fixes = analysis_1.clean_tracking(trk)
+    poly = analysis_1.load_polygons()
     extent = poly.total_bounds
-    steps = analysis.make_steps(fixes, extent)
-    areas = analysis.select_areas(poly)
-    mpa = analysis.dissolve_areas(areas)
-    steps = analysis.add_unprotected(steps, mpa)
-    table = analysis.rq1_table(steps)
-    rq2_steps = analysis.prepare_rq2(steps, mpa)
-    medians = analysis.turtle_medians(rq2_steps)
-    steps = analysis.add_mpa_distance(analysis.add_inside_flags(steps, mpa),
-                                      mpa)
-    features = analysis.make_features(steps)
+    steps = analysis_1.make_steps(fixes, extent)
+    areas = analysis_1.select_areas(poly)
+    mpa = analysis_1.dissolve_areas(areas)
+    steps = analysis_1.add_unprotected(steps, mpa)
+    table = analysis_1.rq1_table(steps)
+    rq2_steps = analysis_1.prepare_rq2(steps, mpa)
+    medians = analysis_1.turtle_medians(rq2_steps)
+    steps = analysis_1.add_inside_flags(steps, mpa)
+    steps = analysis_2.add_mpa_distance(steps, mpa)
+    features = analysis_2.make_features(steps)
     sizes = steps.groupby("turtle").size()
-    predictions, chosen = analysis.cross_validate(features, sizes)
+    predictions, chosen = analysis_2.cross_validate(features, sizes)
 
     run(test_load_tracking, trk)
     run(test_clean_tracking, fixes)
